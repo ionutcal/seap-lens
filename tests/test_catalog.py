@@ -105,3 +105,10 @@ def test_select_keeps_year_kind_period_and_drops_other_files():
     )
     assert len(selected) == 1
     assert (selected[0].year, selected[0].kind, selected[0].period) == (2026, "contracts", "Q2")
+
+
+def test_select_reads_the_2022_q1_contracts_from_the_archive():
+    [resource] = select_resources(2022, [raw("Contracte 2022 T1", "contracte-2022-t1.xlsx")])
+    assert resource.url == "archive:archive/contracts/raport-contracte-t1-2022.csv"
+    assert resource.filename == "raport-contracte-t1-2022.csv"
+    assert (resource.kind, resource.period, resource.modified) == ("contracts", "Q1", "archived")
