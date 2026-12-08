@@ -37,6 +37,7 @@ Still open, because they are not data questions: the EC2 instance type and cost,
 |---|---|---|
 | Contracts 2024 Q1, CSV | Truncated: 21,433 rows against 151,431 in the XLS | Excluded in `src/catalog.py` in favour of the XLS |
 | Contracts 2019 Q2 | Same content as 2019 Q3, with dates from July to September | Excluded in `src/catalog.py`. Q2 2019 is missing |
+| Contracts 2022 Q1 | Replaced on 2026-11-12 by an XLSX with 73,375 rows. The CSV it replaced had 229,493 rows and 3,799 more award notices, most of them framework contracts. Notices in both files have the same contracts | The CSV is kept in the project's S3 archive and `src/catalog.py` reads it from there. The portal no longer serves it |
 | Notices 2017 Q1 | Holds dates from July to December 2015 | Kept, since the dates are valid. Q1 2017 notices are missing |
 
 Comparing CSV and XLS versions found no other truncation. Row counts match for 2023 Q3, 2024 Q1 and 2024 Q2 notices and 2023 Q3 contracts, and differ by 2 rows for 2023 Q4 contracts. The XLS for 2024 Q2 contracts could not be read, so that CSV has no second source.

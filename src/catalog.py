@@ -39,6 +39,14 @@ BROKEN_FILES = {
     # A copy of 2019 Q3, with dates from July to September. No correct 2019 Q2 exists.
     "raport-t-2-2019.xls",
 }
+# Files the portal replaced with a worse version, read from the project's own archive instead.
+# On 2026-11-12 the 2022 Q1 contracts became an XLSX with 73,375 rows. The CSV it replaced had
+# 229,493 and 3,799 more award notices, and every notice in both files has the same contracts.
+# The old link now serves the XLSX, so the CSV exists only in the project's S3 archive.
+ARCHIVE_PREFIX = "archive:"
+ARCHIVED_FILES = {
+    "contracte-2022-t1.xlsx": "archive/contracts/raport-contracte-t1-2022.csv",
+}
 
 
 @dataclass(frozen=True)
@@ -101,7 +109,11 @@ def select_resources(year: int, raw_resources: list[dict]) -> list[Resource]:
             continue
         period = parse_period(raw["name"])
         modified = raw.get("last_modified") or raw.get("created") or ""
-        resource = Resource(year, kind, period, raw["name"].strip(), raw["url"], modified)
+        url = raw["url"]
+        archived = ARCHIVED_FILES.get(url.rsplit("/", 1)[-1])
+        if archived:
+            url, modified = ARCHIVE_PREFIX + archived, "archived"
+        resource = Resource(year, kind, period, raw["name"].strip(), url, modified)
         current = selected.get((kind, period))
         if current is None or _format_rank(resource.url) < _format_rank(current.url):
             selected[(kind, period)] = resource

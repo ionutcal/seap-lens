@@ -5,9 +5,11 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import os
+
 import requests
 
-from src.catalog import Resource, fetch_catalog
+from src.catalog import ARCHIVE_PREFIX, Resource, fetch_catalog
 
 RAW_DIR = Path("data/raw")
 MANIFEST = RAW_DIR / "manifest.csv"
@@ -26,11 +28,25 @@ def needs_download(resource: Resource, path: Path, previous: dict) -> bool:
     return bool(known) and known != resource.modified
 
 
+def fetch_archived(resource: Resource, destination: Path) -> None:
+    """Copy a file the portal no longer serves from the project's S3 archive."""
+    bucket = os.environ.get("SEAP_BUCKET")
+    if not bucket:
+        raise RuntimeError(f"{resource.filename} is only in the project's S3 archive: set SEAP_BUCKET")
+    import boto3  # only the cloud requirements install it
+
+    boto3.client("s3").download_file(bucket, resource.url.removeprefix(ARCHIVE_PREFIX), str(destination))
+
+
 def download(resource: Resource, previous: dict) -> dict:
     path = target_path(resource)
     if needs_download(resource, path, previous):
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(path.suffix + ".part")
+        if resource.url.startswith(ARCHIVE_PREFIX):
+            fetch_archived(resource, partial)
+            partial.replace(path)
+            return {**row(resource, path), "status": "ok"}
         for attempt in range(1, ATTEMPTS + 1):
             try:
                 with requests.get(resource.url, stream=True, timeout=120) as response:

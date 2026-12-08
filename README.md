@@ -83,6 +83,8 @@ Build the warehouse on the full data, which downloads about 2.4 GB:
 .venv/bin/python -m scripts.warehouse_summary
 ```
 
+The portal replaced the complete 2022 Q1 contracts file with a smaller one in November 2026, so that file is read from the project's private S3 archive (see [data validation](docs/data-validation.md)). The download needs `SEAP_BUCKET` and AWS access for it, and stops with a message without them.
+
 Run the dashboard, which reads the extract committed in `dashboard/data`:
 
 ```bash
